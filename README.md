@@ -1,5 +1,7 @@
 # importmap.cr
 
+[![CI](https://github.com/OrelSokolov/importmap.cr/actions/workflows/ci.yml/badge.svg)](https://github.com/OrelSokolov/importmap.cr/actions/workflows/ci.yml)
+
 A Crystal port of the core of **importmap-rails 2.2.3** (the Rails 8.1
 companion gem) — the JS module pinning DSL plus importmap tag helpers.
 Namespace `Importmap` mirrors the original 1:1. Output is byte-identical

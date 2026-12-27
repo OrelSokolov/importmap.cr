@@ -1,0 +1,29 @@
+# Full spec suite (17 oracle cases replayed 1:1) per OS (ubuntu / macos
+# / windows). Pure Crystal — no system dependencies; the fixture tree is
+# built in a temp dir by the spec itself.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  spec:
+    name: crystal spec (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v7
+        with:
+          crystal: latest
+      - run: shards install
+        shell: bash
+      - run: crystal spec --error-trace
+        shell: bash
