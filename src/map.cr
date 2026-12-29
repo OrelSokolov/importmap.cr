@@ -185,8 +185,16 @@ module Importmap
       files.sort.select { |f| File.file?(f) }
     end
 
+    # Ruby Pathname#absolute?: на Windows "C:/..." и UNC тоже абсолютны
+    # (Path#absolute? на win32-сборке распознаёт диск/UNC; проверка
+    # starts_with?('/') ломала pin_all_from с абсолютными путями).
+    # Результат нормализуется к "/": Dir.glob принимает только "/" как
+    # разделитель (в т.ч. на Windows, где "\" в паттерне — escape), а
+    # замена 1:1 не меняет длину — срез префикса в
+    # expand_directories_into остаётся корректным.
     private def absolute_root_of(path : String) : String
-      path.starts_with?('/') ? path : File.join(Map.root, path)
+      full = Path[path].absolute? ? path : File.join(Map.root, path)
+      full.gsub('\\', '/')
     end
 
     private def resolve_asset_paths(paths : Hash(String, MappedFile),
