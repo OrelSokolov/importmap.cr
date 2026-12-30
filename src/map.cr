@@ -180,9 +180,16 @@ module Importmap
     end
 
     # Glob гема "**/*.js{,m}": .js и .jsm (НЕ .mjs), сортировка как Dir[].
+    #
+    # Паттерн строится только с "/": Dir.glob требует "/" в паттернах, а
+    # File.join на Windows вставил бы "\" — для glob это escape-символ
+    # ("\**/*.js" → литеральный "*", ничего не находит). Возвращённые пути
+    # glob строит системными разделителями ("\\" на Windows) — нормализуем
+    # к "/" до среза префикса и module_name_from ("deep/nested.js") и до
+    # sort (порядок как в оракуле на POSIX, где разделитель "/").
     private def find_javascript_files_in_tree(path : String) : Array(String)
-      files = Dir.glob(File.join(path, "**/*.js")) + Dir.glob(File.join(path, "**/*.jsm"))
-      files.sort.select { |f| File.file?(f) }
+      files = Dir.glob("#{path}/**/*.js") + Dir.glob("#{path}/**/*.jsm")
+      files.map(&.gsub('\\', '/')).sort.select { |f| File.file?(f) }
     end
 
     # Ruby Pathname#absolute?: на Windows "C:/..." и UNC тоже абсолютны
